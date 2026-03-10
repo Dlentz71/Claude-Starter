@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello Edgerunner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #04040f;
+      background-image: url('nightcity.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bungee', cursive;
+    }
+
+    /* ── Dark overlay so HUD stays readable over photo ── */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: rgba(4, 4, 20, 0.62);
+      pointer-events: none;
+    }
+
+    /* ── Rain ── */
+    #rain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* ── HUD grid ── */
+    .hud-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.035) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── Scanlines ── */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.14) 3px,
+        rgba(0,0,0,0.14) 4px
+      );
+      animation: scanRoll 10s linear infinite;
+    }
+    @keyframes scanRoll {
+      from { background-position: 0 0; }
+      to   { background-position: 0 200px; }
+    }
+
+    /* ── Vignette ── */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.8) 100%);
+    }
+
+    /* ── HUD corners ── */
+    .corner {
+      position: fixed;
+      width: 60px;
+      height: 60px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .corner span {
+      position: absolute;
+      background: #00ffff;
+      box-shadow: 0 0 6px #00ffff, 0 0 18px #00ffff88;
+    }
+    .corner span:nth-child(1) { width: 2px; height: 40px; }
+    .corner span:nth-child(2) { width: 40px; height: 2px; }
+
+    .corner.tl { top: 24px; left: 24px; }
+    .corner.tl span:nth-child(1) { top: 0; left: 0; }
+    .corner.tl span:nth-child(2) { top: 0; left: 0; }
+
+    .corner.tr { top: 24px; right: 24px; }
+    .corner.tr span:nth-child(1) { top: 0; right: 0; }
+    .corner.tr span:nth-child(2) { top: 0; right: 0; }
+
+    .corner.bl { bottom: 24px; left: 24px; }
+    .corner.bl span:nth-child(1) { bottom: 0; left: 0; }
+    .corner.bl span:nth-child(2) { bottom: 0; left: 0; }
+
+    .corner.br { bottom: 24px; right: 24px; }
+    .corner.br span:nth-child(1) { bottom: 0; right: 0; }
+    .corner.br span:nth-child(2) { bottom: 0; right: 0; }
+
+    /* ── Horizontal HUD lines ── */
+    .hud-line {
+      position: fixed;
+      left: 80px;
+      right: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,255,255,0.15), transparent);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .hud-line.top    { top: 80px; }
+    .hud-line.bottom { bottom: 80px; }
+
+    /* ── Main content ── */
+    .content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: clamp(1rem, 5vw, 3rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* ── Title — diner marquee neon ── */
+    #hello {
+      font-family: 'Bungee', cursive;
+      font-size: clamp(2.2rem, 7.5vw, 6rem);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      color: #ff3c00;
+      text-shadow:
+        0 0 4px  #fff8,
+        0 0 10px #ff3c00,
+        0 0 25px #ff3c00,
+        0 0 55px #ff6a00,
+        0 0 90px #ff2200;
+    }
+
+    /* Stable letters share the title glow */
+    #hello .letter {
+      display: inline-block;
+    }
+
+    /* ── Shorting letter A — quick erratic blink ── */
+    .short-a {
+      animation: shortA 7s infinite;
+    }
+    @keyframes shortA {
+      0%,  8%,  10%, 13%, 15%, 60%, 100% {
+        color: #ff3c00;
+        text-shadow:
+          0 0 4px  #fff8,
+          0 0 10px #ff3c00,
+          0 0 25px #ff3c00,
+          0 0 55px #ff6a00,
+          0 0 90px #ff2200;
+      }
+      9%  { color: rgba(255,60,0,0.08); text-shadow: none; }
+      14% { color: rgba(255,60,0,0.2);  text-shadow: 0 0 4px #ff3c0033; }
+      61% { color: rgba(255,60,0,0.05); text-shadow: none; }
+      62% { color: #ff3c00;
+            text-shadow: 0 0 4px #fff8, 0 0 10px #ff3c00, 0 0 25px #ff3c00; }
+      63% { color: rgba(255,60,0,0.05); text-shadow: none; }
+      64% { color: #ff3c00;
+            text-shadow: 0 0 4px #fff8, 0 0 10px #ff3c00, 0 0 25px #ff3c00,
+                         0 0 55px #ff6a00, 0 0 90px #ff2200; }
+    }
+
+    /* ── Shorting letter B — slower, lazier fade ── */
+    .short-b {
+      animation: shortB 11s infinite;
+    }
+    @keyframes shortB {
+      0%,  30%, 32%, 34%, 80%, 100% {
+        color: #ff3c00;
+        text-shadow:
+          0 0 4px  #fff8,
+          0 0 10px #ff3c00,
+          0 0 25px #ff3c00,
+          0 0 55px #ff6a00,
+          0 0 90px #ff2200;
+      }
+      31% { color: rgba(255,60,0,0.1); text-shadow: none; }
+      33% { color: rgba(255,60,0,0.35);
+            text-shadow: 0 0 6px #ff3c0055; }
+      81% { color: rgba(255,60,0,0.06); text-shadow: none; }
+      82% { color: rgba(255,60,0,0.5);
+            text-shadow: 0 0 4px #fff5, 0 0 12px #ff3c00; }
+      83% { color: rgba(255,60,0,0.06); text-shadow: none; }
+      84% { color: #ff3c00;
+            text-shadow: 0 0 4px #fff8, 0 0 10px #ff3c00, 0 0 25px #ff3c00,
+                         0 0 55px #ff6a00, 0 0 90px #ff2200; }
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: min(520px, 85vw);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #ff3c00, #ff9900, transparent);
+      box-shadow: 0 0 10px #ff3c0088;
+      animation: divPulse 3s ease-in-out infinite;
+    }
+    @keyframes divPulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── Subtitle ── */
+    #subtitle {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.7rem, 2.5vw, 1.05rem);
+      color: #00ffff;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 6px  #00ffff,
+        0 0 20px #00ffff,
+        0 0 40px #00aaff;
+      animation: subPulse 4s ease-in-out infinite;
+    }
+    @keyframes subPulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.55; }
+    }
+
+    /* ── HUD status bar ── */
+    .hud-status {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.5rem, 1.5vw, 0.62rem);
+      color: rgba(0,255,255,0.4);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      z-index: 10;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-overlay"></div>
+  <canvas id="rain"></canvas>
+  <div class="hud-grid"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <div class="corner tl"><span></span><span></span></div>
+  <div class="corner tr"><span></span><span></span></div>
+  <div class="corner bl"><span></span><span></span></div>
+  <div class="corner br"><span></span><span></span></div>
+
+  <div class="hud-line top"></div>
+  <div class="hud-line bottom"></div>
+
+  <div class="content">
+    <!--
+      Two letters wear shorting classes:
+      the "O" in HELLO and the final "R" in EDGERUNNER
+    -->
+    <h1 id="hello" aria-label="Hello Edgerunner">
+      HELL<span class="short-a">O</span>&nbsp;EDGERUNNE<span class="short-b">R</span>
+    </h1>
+    <div class="divider" role="separator"></div>
+    <p id="subtitle">The Future Begins Now</p>
+  </div>
+
+  <p class="hud-status" aria-hidden="true">
+    SYS:ONLINE &nbsp;&#124;&nbsp; NET:CONNECTED &nbsp;&#124;&nbsp; SEC:NOMINAL &nbsp;&#124;&nbsp; NODE:NightCity-7
+  </p>
+
+  <script>
+    const canvas = document.getElementById('rain');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const drops = Array.from({ length: 160 }, () => ({
+      x:       Math.random() * window.innerWidth,
+      y:       Math.random() * window.innerHeight,
+      len:     Math.random() * 20 + 8,
+      speed:   Math.random() * 5 + 2,
+      opacity: Math.random() * 0.5 + 0.1,
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drops.forEach(d => {
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 1, d.y + d.len);
+        ctx.strokeStyle = `rgba(160, 230, 255, ${d.opacity})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        d.y += d.speed;
+        if (d.y > canvas.height + d.len) {
+          d.y = -d.len;
+          d.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+
+</body>
+</html>
